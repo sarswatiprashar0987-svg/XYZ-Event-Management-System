@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>XYZ Events Pvt Ltd — Event Management System</title>
+  <style>
+    * { box-sizing: border-box; font-family: Segoe UI, Arial, sans-serif; }
+    body { margin: 0; background: #f4f6fb; color: #1e293b; }
+    header { background: #0f172a; color: #fff; padding: 16px 24px; display: flex; justify-content: space-between; align-items: center; }
+    .container { max-width: 1100px; margin: 24px auto; padding: 0 16px; display: grid; gap: 20px; }
+    .card { background: #fff; border-radius: 10px; padding: 18px; box-shadow: 0 2px 8px rgba(15, 23, 42, 0.08); }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px; }
+    .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin-top: 12px; }
+    .stat-box { background: #eff6ff; border: 1px solid #bfdbfe; border-radius: 8px; padding: 12px; text-align: center; }
+    .stat-val { font-size: 22px; font-weight: 700; color: #1d4ed8; }
+    input, select, textarea, button { padding: 9px 12px; border-radius: 6px; border: 1px solid #cbd5e1; font-size: 14px; }
+    button { background: #2563eb; color: #fff; border: none; cursor: pointer; font-weight: 600; }
+    button:hover { background: #1d4ed8; }
+    button.secondary { background: #475569; }
+    button.danger { background: #dc2626; }
+    .row { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 10px; }
+    table { width: 100%; border-collapse: collapse; margin-top: 12px; font-size: 14px; }
+    th, td { border-bottom: 1px solid #e2e8f0; padding: 10px 8px; text-align: left; }
+    .badge { padding: 3px 8px; border-radius: 999px; font-size: 12px; font-weight: 600; background: #e2e8f0; }
+    .hidden { display: none; }
+    #msg { margin-top: 10px; font-weight: 600; color: #0f766e; }
+  </style>
+</head>
+<body>
+  <header>
+    <div>
+      <strong>XYZ Events Pvt Ltd</strong> — Event Management System
+    </div>
+    <div id="userBar">Not logged in</div>
+  </header>
+
+  <div class="container">
+    <!-- Auth Card -->
+    <div class="card" id="authCard">
+      <h3>Login / Register</h3>
+      <div class="row">
+        <input id="loginEmail" type="email" placeholder="Email" value="participant@xyzevents.com" />
+        <input id="loginPassword" type="password" placeholder="Password" value="Part@123" />
+        <button onclick="login()">Login</button>
+        <button class="secondary" onclick="quickLogin('admin@xyzevents.com', 'Admin@123')">SuperAdmin</button>
+        <button class="secondary" onclick="quickLogin('organiser@xyzevents.com', 'Org@123')">Organiser</button>
+        <button class="secondary" onclick="quickLogin('participant@xyzevents.com', 'Part@123')">Participant</button>
+      </div>
+      <div class="row" style="margin-top:14px; border-top:1px solid #e2e8f0; padding-top:12px;">
+        <input id="regName" type="text" placeholder="Full Name" />
+        <input id="regEmail" type="email" placeholder="New Participant Email" />
+        <input id="regPassword" type="password" placeholder="Password" />
+        <button class="secondary" onclick="registerUser()">Register as Participant</button>
+      </div>
+      <div id="msg"></div>
+    </div>
+
+    <!-- Reports / Dashboard (Organiser & SuperAdmin) -->
+    <div class="card hidden" id="reportsCard">
+      <h3>Reports & Capacity Dashboard</h3>
+      <div class="stats" id="statsGrid"></div>
+    </div>
+
+    <!-- Create Event (Organiser & SuperAdmin) -->
+    <div class="card hidden" id="createEventCard">
+      <h3>Create New Event</h3>
+      <div class="row">
+        <input id="evTitle" type="text" placeholder="Event Title" />
+        <input id="evCategory" type="text" placeholder="Category (Workshop/Hackathon)" value="Workshop" />
+        <input id="evLocation" type="text" placeholder="Location" value="Auditorium A" />
+        <input id="evDate" type="datetime-local" />
+        <input id="evCapacity" type="number" min="1" placeholder="Max Capacity" value="2" />
+        <input id="evDesc" type="text" placeholder="Short Description" value="Interactive session" />
+        <button onclick="createEvent()">Create Event</button>
+      </div>
+    </div>
+
+    <!-- Events List -->
+    <div class="card">
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <h3>Events</h3>
+        <button class="secondary" onclick="loadEvents()">Refresh</button>
+      </div>
+      <table>
+        <thead>
+          <tr>
+            <th>Title</th>
+            <th>Category</th>
+            <th>Date</th>
+            <th>Seats</th>
+            <th>Status</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody id="eventsBody"></tbody>
+      </table>
+    </div>
+
+    <!-- My Bookings -->
+    <div class="card hidden" id="myBookingsCard">
+      <h3>My Booking History</h3>
+      <table>
+        <thead>
+          <tr>
+            <th>Booking ID</th>
+            <th>Event</th>
+            <th>Status</th>
+            <th>Booked At</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+        <tbody id="bookingsBody"></tbody>
+      </table>
+    </div>
+
+    <!-- Users Management (SuperAdmin) -->
+    <div class="card hidden" id="usersCard">
+      <h3>Users & Roles (Super Admin)</h3>
+      <table>
+        <thead>
+          <tr>
+            <th>Name</th>
+            <th>Email</th>
+            <th>Role</th>
+            <th>Status</th>
+          </tr>
+        </thead>
+        <tbody id="usersBody"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <script>
+    let token = localStorage.getItem("xyz_token") || "";
+    let currentRole = localStorage.getItem("xyz_role") || "";
+    let currentName = localStorage.getItem("xyz_name") || "";
+
+    function setMsg(text, isError = false) {
+      const el = document.getElementById("msg");
+      el.style.color = isError ? "#dc2626" : "#0f766e";
+      el.textContent = text;
+    }
+
+    function authHeaders() {
+      return token
+        ? { "Content-Type": "application/json", "Authorization": "Bearer " + token }
+        : { "Content-Type": "application/json" };
+    }
+
+    function updateUI() {
+      const bar = document.getElementById("userBar");
+      if (token) {
+        bar.innerHTML = `Signed in as <strong>${currentName}</strong> (<span class="badge">${currentRole}</span>) <button class="secondary" style="margin-left:10px;" onclick="logout()">Logout</button>`;
+        document.getElementById("myBookingsCard").classList.remove("hidden");
+        const isStaff = currentRole === "EventOrganiser" || currentRole === "SuperAdmin";
+        document.getElementById("createEventCard").classList.toggle("hidden", !isStaff);
+        document.getElementById("reportsCard").classList.toggle("hidden", !isStaff);
+        document.getElementById("usersCard").classList.toggle("hidden", currentRole !== "SuperAdmin");
+        loadMyBookings();
+        if (isStaff) loadReports();
+        if (currentRole === "SuperAdmin") loadUsers();
+      } else {
+        bar.textContent = "Not logged in";
+        document.getElementById("myBookingsCard").classList.add("hidden");
+        document.getElementById("createEventCard").classList.add("hidden");
+        document.getElementById("reportsCard").classList.add("hidden");
+        document.getElementById("usersCard").classList.add("hidden");
+      }
+      loadEvents();
+    }
+
+    async function quickLogin(email, password) {
+      document.getElementById("loginEmail").value = email;
+      document.getElementById("loginPassword").value = password;
+      await login();
+    }
+
+    async function login() {
+      const email = document.getElementById("loginEmail").value;
+      const password = document.getElementById("loginPassword").value;
+      const res = await fetch("/api/auth/login", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email, password })
+      });
+      if (!res.ok) return setMsg("Invalid credentials", true);
+      const data = await res.json();
+      token = data.token;
+      currentRole = data.role;
+      currentName = data.fullName;
+      localStorage.setItem("xyz_token", token);
+      localStorage.setItem("xyz_role", currentRole);
+      localStorage.setItem("xyz_name", currentName);
+      setMsg("Logged in as " + currentRole);
+      updateUI();
+    }
+
+    async function registerUser() {
+      const fullName = document.getElementById("regName").value;
+      const email = document.getElementById("regEmail").value;
+      const password = document.getElementById("regPassword").value;
+      const res = await fetch("/api/auth/register", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ fullName, email, password })
+      });
+      const data = await res.json();
+      if (!res.ok) return setMsg(data.message || "Registration failed", true);
+      token = data.token;
+      currentRole = data.role;
+      currentName = data.fullName;
+      localStorage.setItem("xyz_token", token);
+      localStorage.setItem("xyz_role", currentRole);
+      localStorage.setItem("xyz_name", currentName);
+      setMsg("Registered & logged in!");
+      updateUI();
+    }
+
+    function logout() {
+      token = ""; currentRole = ""; currentName = "";
+      localStorage.clear();
+      setMsg("Logged out");
+      updateUI();
+    }
+
+    async function loadEvents() {
+      const res = await fetch("/api/events", { headers: authHeaders() });
+      const list = await res.json();
+      const tbody = document.getElementById("eventsBody");
+      tbody.innerHTML = "";
+      const isStaff = currentRole === "EventOrganiser" || currentRole === "SuperAdmin";
+
+      for (const ev of list) {
+        let actions = "";
+        if (token && ev.status === "Published") {
+          actions += `<button onclick="bookEvent(${ev.id})">Book Seat</button> `;
+        }
+        if (isStaff && ev.status !== "Published") {
+          actions += `<button class="secondary" onclick="publishEvent(${ev.id})">Publish</button> `;
+        }
+        if (isStaff && ev.status !== "Cancelled") {
+          actions += `<button class="danger" onclick="cancelEvent(${ev.id})">Cancel</button>`;
+        }
+        tbody.innerHTML += `
+          <tr>
+            <td><strong>${ev.title}</strong><br/><small>${ev.location}</small></td>
+            <td>${ev.category}</td>
+            <td>${new Date(ev.eventDate).toLocaleString()}</td>
+            <td>${ev.bookedCount} / ${ev.maxCapacity}</td>
+            <td><span class="badge">${ev.status}</span></td>
+            <td>${actions || "-"}</td>
+          </tr>`;
+      }
+    }
+
+    async function createEvent() {
+      const payload = {
+        title: document.getElementById("evTitle").value,
+        category: document.getElementById("evCategory").value,
+        location: document.getElementById("evLocation").value,
+        eventDate: document.getElementById("evDate").value || new Date(Date.now() + 86400000 * 5).toISOString(),
+        maxCapacity: parseInt(document.getElementById("evCapacity").value || "1", 10),
+        description: document.getElementById("evDesc").value
+      };
+      const res = await fetch("/api/events", {
+        method: "POST",
+        headers: authHeaders(),
+        body: JSON.stringify(payload)
+      });
+      if (!res.ok) return setMsg("Could not create event", true);
+      setMsg("Event created in Draft status");
+      updateUI();
+    }
+
+    async function publishEvent(id) {
+      const res = await fetch(`/api/events/${id}/publish`, { method: "PATCH", headers: authHeaders() });
+      if (res.ok) { setMsg("Event published"); updateUI(); }
+    }
+
+    async function cancelEvent(id) {
+      const res = await fetch(`/api/events/${id}`, { method: "DELETE", headers: authHeaders() });
+      if (res.ok) { setMsg("Event cancelled"); updateUI(); }
+    }
+
+    async function bookEvent(eventId) {
+      const res = await fetch(`/api/bookings/${eventId}`, { method: "POST", headers: authHeaders() });
+      const data = await res.json();
+      if (!res.ok) return setMsg(data.message || "Booking failed", true);
+      setMsg(`Booking status: ${data.status}`);
+      updateUI();
+    }
+
+    async function loadMyBookings() {
+      const res = await fetch("/api/bookings/my", { headers: authHeaders() });
+      if (!res.ok) return;
+      const list = await res.json();
+      const tbody = document.getElementById("bookingsBody");
+      tbody.innerHTML = "";
+      for (const b of list) {
+        const btn = b.status !== "Cancelled"
+          ? `<button class="danger" onclick="cancelBooking(${b.id})">Cancel</button>`
+          : "-";
+        tbody.innerHTML += `
+          <tr>
+            <td>#${b.id}</td>
+            <td>${b.eventTitle}</td>
+            <td><span class="badge">${b.status}</span></td>
+            <td>${new Date(b.bookedAt).toLocaleString()}</td>
+            <td>${btn}</td>
+          </tr>`;
+      }
+    }
+
+    async function cancelBooking(bookingId) {
+      const res = await fetch(`/api/bookings/${bookingId}/cancel`, { method: "POST", headers: authHeaders() });
+      if (res.ok) { setMsg("Booking cancelled"); updateUI(); }
+    }
+
+    async function loadReports() {
+      const res = await fetch("/api/reports/summary", { headers: authHeaders() });
+      if (!res.ok) return;
+      const r = await res.json();
+      document.getElementById("statsGrid").innerHTML = `
+        <div class="stat-box"><div class="stat-val">${r.totalEvents}</div><div>Total Events</div></div>
+        <div class="stat-box"><div class="stat-val">${r.publishedEvents}</div><div>Published</div></div>
+        <div class="stat-box"><div class="stat-val">${r.confirmedBookings}</div><div>Confirmed</div></div>
+        <div class="stat-box"><div class="stat-val">${r.waitlistedBookings}</div><div>Waitlisted</div></div>
+        <div class="stat-box"><div class="stat-val">${r.utilizationPercent}%</div><div>Capacity Used</div></div>
+      `;
+    }
+
+    async function loadUsers() {
+      const res = await fetch("/api/auth/users", { headers: authHeaders() });
+      if (!res.ok) return;
+      const list = await res.json();
+      const tbody = document.getElementById("usersBody");
+      tbody.innerHTML = "";
+      for (const u of list) {
+        tbody.innerHTML += `
+          <tr>
+            <td>${u.fullName}</td>
+            <td>${u.email}</td>
+            <td><span class="badge">${u.role}</span></td>
+            <td>${u.isActive ? "Active" : "Inactive"}</td>
+          </tr>`;
+      }
+    }
+
+    updateUI();
+  </script>
+</body>
+</html>
