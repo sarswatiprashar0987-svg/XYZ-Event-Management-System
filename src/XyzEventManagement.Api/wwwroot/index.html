@@ -3,351 +3,459 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>XYZ Events Pvt Ltd — Event Management System</title>
+  <title>XYZ Event Management</title>
   <style>
-    * { box-sizing: border-box; font-family: Segoe UI, Arial, sans-serif; }
-    body { margin: 0; background: #f4f6fb; color: #1e293b; }
-    header { background: #0f172a; color: #fff; padding: 16px 24px; display: flex; justify-content: space-between; align-items: center; }
-    .container { max-width: 1100px; margin: 24px auto; padding: 0 16px; display: grid; gap: 20px; }
-    .card { background: #fff; border-radius: 10px; padding: 18px; box-shadow: 0 2px 8px rgba(15, 23, 42, 0.08); }
-    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px; }
-    .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin-top: 12px; }
-    .stat-box { background: #eff6ff; border: 1px solid #bfdbfe; border-radius: 8px; padding: 12px; text-align: center; }
-    .stat-val { font-size: 22px; font-weight: 700; color: #1d4ed8; }
-    input, select, textarea, button { padding: 9px 12px; border-radius: 6px; border: 1px solid #cbd5e1; font-size: 14px; }
-    button { background: #2563eb; color: #fff; border: none; cursor: pointer; font-weight: 600; }
-    button:hover { background: #1d4ed8; }
-    button.secondary { background: #475569; }
-    button.danger { background: #dc2626; }
-    .row { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 10px; }
-    table { width: 100%; border-collapse: collapse; margin-top: 12px; font-size: 14px; }
-    th, td { border-bottom: 1px solid #e2e8f0; padding: 10px 8px; text-align: left; }
-    .badge { padding: 3px 8px; border-radius: 999px; font-size: 12px; font-weight: 600; background: #e2e8f0; }
-    .hidden { display: none; }
-    #msg { margin-top: 10px; font-weight: 600; color: #0f766e; }
+    :root {
+      --bg: #0b1020;
+      --surface: #121a2f;
+      --surface-2: #18223d;
+      --border: #27355c;
+      --text: #eef2ff;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-2: #818cf8;
+      --ok: #22c55e;
+      --warn: #f59e0b;
+      --err: #ef4444;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: Segoe UI, system-ui, -apple-system, sans-serif;
+      background: radial-gradient(circle at top right, #172554 0%, var(--bg) 52%);
+      color: var(--text);
+      min-height: 100vh;
+    }
+    header {
+      position: sticky; top: 0; z-index: 20;
+      backdrop-filter: blur(12px);
+      background: rgba(11, 16, 32, 0.85);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 24px;
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px;
+    }
+    .brand { font-weight: 700; font-size: 1.05rem; letter-spacing: 0.3px; }
+    .brand span { color: var(--accent); }
+    nav { display: flex; flex-wrap: wrap; gap: 8px; }
+    .nav-link {
+      text-decoration: none; color: var(--muted);
+      padding: 7px 14px; border-radius: 999px; font-size: 0.9rem; font-weight: 500;
+      border: 1px solid transparent; transition: 0.15s;
+    }
+    .nav-link:hover { color: var(--text); background: var(--surface-2); }
+    .nav-link.active {
+      color: #061024; background: linear-gradient(135deg, var(--accent), var(--accent-2)); font-weight: 600;
+    }
+    .auth-pill {
+      display: flex; align-items: center; gap: 10px;
+      background: var(--surface); border: 1px solid var(--border);
+      padding: 6px 12px; border-radius: 999px; font-size: 0.85rem;
+    }
+    .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--warn); }
+    .dot.ok { background: var(--ok); }
+    main { max-width: 1180px; margin: 24px auto; padding: 0 20px 40px; }
+    .page { display: none; animation: fadeIn 0.18s ease; }
+    .page.active { display: block; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+
+    .kpi-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 14px; margin-bottom: 20px;
+    }
+    .kpi {
+      background: linear-gradient(160deg, var(--surface-2), var(--surface));
+      border: 1px solid var(--border); border-radius: 14px; padding: 16px;
+    }
+    .kpi .label { color: var(--muted); font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.5px; }
+    .kpi .val { font-size: 1.65rem; font-weight: 700; margin-top: 6px; }
+
+    .toolbar {
+      display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between;
+      margin-bottom: 18px; background: var(--surface); padding: 12px 14px;
+      border-radius: 14px; border: 1px solid var(--border);
+    }
+    .filters { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    input, select, button {
+      font-family: inherit; font-size: 0.9rem; border-radius: 10px;
+      border: 1px solid var(--border); background: var(--surface-2); color: var(--text); padding: 8px 12px;
+    }
+    button { cursor: pointer; font-weight: 600; transition: 0.15s; }
+    button:hover:not(:disabled) { filter: brightness(1.12); }
+    button:disabled { opacity: 0.45; cursor: not-allowed; }
+    .btn-primary {
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      color: #061024; border: none;
+    }
+    .btn-ok { background: rgba(34, 197, 94, 0.16); color: #86efac; border-color: rgba(34, 197, 94, 0.4); }
+    .btn-danger { background: rgba(239, 68, 68, 0.16); color: #fca5a5; border-color: rgba(239, 68, 68, 0.4); }
+
+    .event-grid {
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(310px, 1fr)); gap: 16px;
+    }
+    .event-card {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 16px;
+      padding: 18px; display: flex; flex-direction: column; justify-content: space-between; gap: 14px;
+    }
+    .event-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
+    .event-title { margin: 0; font-size: 1.1rem; }
+    .badge {
+      padding: 3px 10px; border-radius: 999px; font-size: 0.75rem; font-weight: 700;
+      background: rgba(56, 189, 248, 0.15); color: var(--accent);
+    }
+    .badge.live { background: rgba(34, 197, 94, 0.18); color: #86efac; }
+    .badge.draft { background: rgba(245, 158, 11, 0.18); color: #fcd34d; }
+    .meta { color: var(--muted); font-size: 0.85rem; display: flex; flex-direction: column; gap: 4px; }
+    .bar-wrap { background: #0b1020; border-radius: 999px; height: 8px; overflow: hidden; margin-top: 6px; }
+    .bar-fill { height: 100%; background: linear-gradient(90deg, var(--accent), var(--accent-2)); }
+    .card-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+
+    .panel {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 20px;
+      max-width: 680px;
+    }
+    .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; margin: 14px 0; }
+    table { width: 100%; border-collapse: collapse; background: var(--surface); border-radius: 14px; overflow: hidden; }
+    th, td { padding: 12px 14px; text-align: left; border-bottom: 1px solid var(--border); font-size: 0.9rem; }
+    th { background: var(--surface-2); color: var(--muted); font-size: 0.8rem; text-transform: uppercase; }
+
+    .console-box {
+      margin-top: 24px; background: #070b16; border: 1px solid var(--border); border-radius: 14px; padding: 14px;
+    }
+    pre { margin: 8px 0 0; white-space: pre-wrap; word-break: break-word; color: #cbd5e1; font-size: 0.82rem; }
   </style>
 </head>
 <body>
   <header>
-    <div>
-      <strong>XYZ Events Pvt Ltd</strong> — Event Management System
+    <div class="brand">XYZ <span>EventHub</span></div>
+    <nav id="nav">
+      <a class="nav-link" href="#events" data-page="events">Events</a>
+      <a class="nav-link" href="#bookings" data-page="bookings">Bookings</a>
+      <a class="nav-link" href="#reports" data-page="reports">Reports</a>
+      <a class="nav-link" href="#users" data-page="users">Users</a>
+      <a class="nav-link" href="#login" data-page="login">Login</a>
+    </nav>
+    <div class="auth-pill">
+      <span class="dot" id="authDot"></span>
+      <span id="authStatus">Not logged in</span>
     </div>
-    <div id="userBar">Not logged in</div>
   </header>
 
-  <div class="container">
-    <!-- Auth Card -->
-    <div class="card" id="authCard">
-      <h3>Login / Register</h3>
-      <div class="row">
-        <input id="loginEmail" type="email" placeholder="Email" value="participant@xyzevents.com" />
-        <input id="loginPassword" type="password" placeholder="Password" value="Part@123" />
-        <button onclick="login()">Login</button>
-        <button class="secondary" onclick="quickLogin('admin@xyzevents.com', 'Admin@123')">SuperAdmin</button>
-        <button class="secondary" onclick="quickLogin('organiser@xyzevents.com', 'Org@123')">Organiser</button>
-        <button class="secondary" onclick="quickLogin('participant@xyzevents.com', 'Part@123')">Participant</button>
+  <main>
+    <section id="page-events" class="page">
+      <div class="kpi-grid">
+        <div class="kpi"><div class="label">Total Events</div><div class="val" id="kpiEvents">0</div></div>
+        <div class="kpi"><div class="label">Published Live</div><div class="val" id="kpiLive">0</div></div>
+        <div class="kpi"><div class="label">Total Capacity</div><div class="val" id="kpiSeats">0</div></div>
+        <div class="kpi"><div class="label">Booked Seats</div><div class="val" id="kpiBooked">0</div></div>
       </div>
-      <div class="row" style="margin-top:14px; border-top:1px solid #e2e8f0; padding-top:12px;">
-        <input id="regName" type="text" placeholder="Full Name" />
-        <input id="regEmail" type="email" placeholder="New Participant Email" />
-        <input id="regPassword" type="password" placeholder="Password" />
-        <button class="secondary" onclick="registerUser()">Register as Participant</button>
+
+      <div class="toolbar">
+        <div class="filters">
+          <input id="searchInput" placeholder="Search title or venue..." oninput="renderEvents()" />
+          <select id="statusFilter" onchange="renderEvents()">
+            <option value="ALL">All Status</option>
+            <option value="PUBLISHED">Published Only</option>
+            <option value="DRAFT">Draft Only</option>
+          </select>
+          <button onclick="loadEvents()">Refresh</button>
+        </div>
+        <button class="btn-primary" id="toggleCreateBtn" onclick="toggleCreateBox()">+ Create Event</button>
       </div>
-      <div id="msg"></div>
-    </div>
 
-    <!-- Reports / Dashboard (Organiser & SuperAdmin) -->
-    <div class="card hidden" id="reportsCard">
-      <h3>Reports & Capacity Dashboard</h3>
-      <div class="stats" id="statsGrid"></div>
-    </div>
-
-    <!-- Create Event (Organiser & SuperAdmin) -->
-    <div class="card hidden" id="createEventCard">
-      <h3>Create New Event</h3>
-      <div class="row">
-        <input id="evTitle" type="text" placeholder="Event Title" />
-        <input id="evCategory" type="text" placeholder="Category (Workshop/Hackathon)" value="Workshop" />
-        <input id="evLocation" type="text" placeholder="Location" value="Auditorium A" />
-        <input id="evDate" type="datetime-local" />
-        <input id="evCapacity" type="number" min="1" placeholder="Max Capacity" value="2" />
-        <input id="evDesc" type="text" placeholder="Short Description" value="Interactive session" />
-        <button onclick="createEvent()">Create Event</button>
+      <div id="createBox" class="panel" style="display:none; margin-bottom: 20px;">
+        <h3 style="margin-top:0;">New Event</h3>
+        <div class="form-grid">
+          <input id="evTitle" placeholder="Event Title" />
+          <input id="evVenue" placeholder="Venue" />
+          <input id="evDate" type="date" />
+          <input id="evSeats" type="number" min="1" value="30" placeholder="Total Seats" />
+        </div>
+        <input id="evDesc" style="width:100%; margin-bottom:12px;" placeholder="Description" />
+        <button class="btn-primary" onclick="createEvent()">Save Event</button>
       </div>
-    </div>
 
-    <!-- Events List -->
-    <div class="card">
-      <div style="display:flex; justify-content:space-between; align-items:center;">
-        <h3>Events</h3>
-        <button class="secondary" onclick="loadEvents()">Refresh</button>
+      <div class="event-grid" id="eventsGrid"></div>
+    </section>
+
+    <section id="page-bookings" class="page">
+      <div class="toolbar">
+        <h2 style="margin:0;">Bookings & Seat Reservations</h2>
+        <div class="filters">
+          <input id="bookingEventId" type="number" min="1" placeholder="Event ID" style="width:130px;" />
+          <button class="btn-primary" onclick="bookByInput()">Book Seat</button>
+          <input id="cancelBookingId" type="number" min="1" placeholder="Booking ID" style="width:140px;" />
+          <button class="btn-danger" onclick="cancelByInput()">Cancel Booking</button>
+        </div>
+      </div>
+      <p style="color:var(--muted);">Tip: Events page ke kisi bhi card se direct <strong>Book Seat</strong> click kar sakte hain; booking ID se yahan cancel kar sakte hain.</p>
+    </section>
+
+    <section id="page-reports" class="page">
+      <div class="toolbar">
+        <h2 style="margin:0;">Summary Report</h2>
+        <button class="btn-primary" onclick="loadReport()">Load Summary</button>
+      </div>
+      <div class="panel" id="reportCard"><pre id="reportOutput">Click "Load Summary" to fetch /api/reports/summary.</pre></div>
+    </section>
+
+    <section id="page-users" class="page">
+      <div class="toolbar">
+        <h2 style="margin:0;">Users Directory</h2>
+        <button class="btn-primary" onclick="loadUsers()">Load Users</button>
       </div>
       <table>
         <thead>
-          <tr>
-            <th>Title</th>
-            <th>Category</th>
-            <th>Date</th>
-            <th>Seats</th>
-            <th>Status</th>
-            <th>Actions</th>
-          </tr>
+          <tr><th>Name</th><th>Email</th><th>Role</th><th>Status</th></tr>
         </thead>
-        <tbody id="eventsBody"></tbody>
+        <tbody id="usersBody">
+          <tr><td colspan="4" style="color:var(--muted);">No users loaded yet.</td></tr>
+        </tbody>
       </table>
-    </div>
+    </section>
 
-    <!-- My Bookings -->
-    <div class="card hidden" id="myBookingsCard">
-      <h3>My Booking History</h3>
-      <table>
-        <thead>
-          <tr>
-            <th>Booking ID</th>
-            <th>Event</th>
-            <th>Status</th>
-            <th>Booked At</th>
-            <th>Action</th>
-          </tr>
-        </thead>
-        <tbody id="bookingsBody"></tbody>
-      </table>
-    </div>
+    <section id="page-login" class="page">
+      <div class="panel">
+        <h2 style="margin-top:0;">Account Sign In</h2>
+        <div class="form-grid">
+          <input id="loginEmail" value="admin@xyzevents.com" placeholder="Email" />
+          <input id="loginPassword" type="password" value="Admin@123" placeholder="Password" />
+        </div>
+        <button class="btn-primary" onclick="login()">Login</button>
+        <button onclick="logout()">Logout</button>
+      </div>
+    </section>
 
-    <!-- Users Management (SuperAdmin) -->
-    <div class="card hidden" id="usersCard">
-      <h3>Users & Roles (Super Admin)</h3>
-      <table>
-        <thead>
-          <tr>
-            <th>Name</th>
-            <th>Email</th>
-            <th>Role</th>
-            <th>Status</th>
-          </tr>
-        </thead>
-        <tbody id="usersBody"></tbody>
-      </table>
+    <div class="console-box">
+      <strong style="font-size:0.85rem; color:var(--accent);">API Response Log</strong>
+      <pre id="out">Ready.</pre>
     </div>
-  </div>
+  </main>
 
   <script>
-    let token = localStorage.getItem("xyz_token") || "";
-    let currentRole = localStorage.getItem("xyz_role") || "";
-    let currentName = localStorage.getItem("xyz_name") || "";
-
-    function setMsg(text, isError = false) {
-      const el = document.getElementById("msg");
-      el.style.color = isError ? "#dc2626" : "#0f766e";
-      el.textContent = text;
-    }
-
-    function authHeaders() {
-      return token
-        ? { "Content-Type": "application/json", "Authorization": "Bearer " + token }
-        : { "Content-Type": "application/json" };
-    }
+    let allEvents = [];
+    const show = (obj) => { document.getElementById("out").textContent = typeof obj === "string" ? obj : JSON.stringify(obj, null, 2); };
+    const getToken = () => localStorage.getItem("jwtToken") || "";
+    const authHeaders = () => {
+      const h = { "Content-Type": "application/json" };
+      const t = getToken();
+      if (t) h["Authorization"] = `Bearer ${t}`;
+      return h;
+    };
 
     function updateUI() {
-      const bar = document.getElementById("userBar");
-      if (token) {
-        bar.innerHTML = `Signed in as <strong>${currentName}</strong> (<span class="badge">${currentRole}</span>) <button class="secondary" style="margin-left:10px;" onclick="logout()">Logout</button>`;
-        document.getElementById("myBookingsCard").classList.remove("hidden");
-        const isStaff = currentRole === "EventOrganiser" || currentRole === "SuperAdmin";
-        document.getElementById("createEventCard").classList.toggle("hidden", !isStaff);
-        document.getElementById("reportsCard").classList.toggle("hidden", !isStaff);
-        document.getElementById("usersCard").classList.toggle("hidden", currentRole !== "SuperAdmin");
-        loadMyBookings();
-        if (isStaff) loadReports();
-        if (currentRole === "SuperAdmin") loadUsers();
+      const t = getToken();
+      const user = JSON.parse(localStorage.getItem("jwtUser") || "null");
+      const dot = document.getElementById("authDot");
+      const status = document.getElementById("authStatus");
+      if (t) {
+        dot.classList.add("ok");
+        status.textContent = user ? `${user.fullName || user.email} (${user.role || "User"})` : "Authenticated";
       } else {
-        bar.textContent = "Not logged in";
-        document.getElementById("myBookingsCard").classList.add("hidden");
-        document.getElementById("createEventCard").classList.add("hidden");
-        document.getElementById("reportsCard").classList.add("hidden");
-        document.getElementById("usersCard").classList.add("hidden");
+        dot.classList.remove("ok");
+        status.textContent = "Not logged in";
       }
-      loadEvents();
     }
 
-    async function quickLogin(email, password) {
-      document.getElementById("loginEmail").value = email;
-      document.getElementById("loginPassword").value = password;
-      await login();
+    function navigate() {
+      const page = (location.hash || "#events").replace("#", "");
+      const valid = ["events", "bookings", "reports", "users", "login"];
+      const target = valid.includes(page) ? page : "events";
+      document.querySelectorAll(".page").forEach(p => p.classList.toggle("active", p.id === `page-${target}`));
+      document.querySelectorAll(".nav-link").forEach(a => a.classList.toggle("active", a.dataset.page === target));
+      if (target === "events") loadEvents();
+      if (target === "reports") loadReport();
+      if (target === "users") loadUsers();
+    }
+
+    window.addEventListener("hashchange", navigate);
+
+    function toggleCreateBox() {
+      const box = document.getElementById("createBox");
+      box.style.display = box.style.display === "none" ? "block" : "none";
     }
 
     async function login() {
-      const email = document.getElementById("loginEmail").value;
-      const password = document.getElementById("loginPassword").value;
-      const res = await fetch("/api/auth/login", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email, password })
-      });
-      if (!res.ok) return setMsg("Invalid credentials", true);
-      const data = await res.json();
-      token = data.token;
-      currentRole = data.role;
-      currentName = data.fullName;
-      localStorage.setItem("xyz_token", token);
-      localStorage.setItem("xyz_role", currentRole);
-      localStorage.setItem("xyz_name", currentName);
-      setMsg("Logged in as " + currentRole);
-      updateUI();
-    }
-
-    async function registerUser() {
-      const fullName = document.getElementById("regName").value;
-      const email = document.getElementById("regEmail").value;
-      const password = document.getElementById("regPassword").value;
-      const res = await fetch("/api/auth/register", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ fullName, email, password })
-      });
-      const data = await res.json();
-      if (!res.ok) return setMsg(data.message || "Registration failed", true);
-      token = data.token;
-      currentRole = data.role;
-      currentName = data.fullName;
-      localStorage.setItem("xyz_token", token);
-      localStorage.setItem("xyz_role", currentRole);
-      localStorage.setItem("xyz_name", currentName);
-      setMsg("Registered & logged in!");
-      updateUI();
+      try {
+        const email = document.getElementById("loginEmail").value;
+        const password = document.getElementById("loginPassword").value;
+        const res = await fetch("/api/auth/login", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ email, password })
+        });
+        const data = await res.json().catch(() => ({}));
+        if (res.ok && data.token) {
+          localStorage.setItem("jwtToken", data.token);
+          if (data.user) localStorage.setItem("jwtUser", JSON.stringify(data.user));
+          updateUI();
+          location.hash = "#events";
+          await loadEvents();
+        }
+        show({ status: res.status, data });
+      } catch (err) { show({ error: String(err) }); }
     }
 
     function logout() {
-      token = ""; currentRole = ""; currentName = "";
-      localStorage.clear();
-      setMsg("Logged out");
+      localStorage.removeItem("jwtToken");
+      localStorage.removeItem("jwtUser");
       updateUI();
+      show("Logged out.");
     }
 
     async function loadEvents() {
-      const res = await fetch("/api/events", { headers: authHeaders() });
-      const list = await res.json();
-      const tbody = document.getElementById("eventsBody");
-      tbody.innerHTML = "";
-      const isStaff = currentRole === "EventOrganiser" || currentRole === "SuperAdmin";
+      try {
+        const res = await fetch("/api/events", { headers: authHeaders() });
+        const data = await res.json().catch(() => []);
+        allEvents = Array.isArray(data) ? data : (data.items || data.events || []);
+        updateKpis();
+        renderEvents();
+      } catch (err) { show({ error: String(err) }); }
+    }
 
-      for (const ev of list) {
-        let actions = "";
-        if (token && ev.status === "Published") {
-          actions += `<button onclick="bookEvent(${ev.id})">Book Seat</button> `;
-        }
-        if (isStaff && ev.status !== "Published") {
-          actions += `<button class="secondary" onclick="publishEvent(${ev.id})">Publish</button> `;
-        }
-        if (isStaff && ev.status !== "Cancelled") {
-          actions += `<button class="danger" onclick="cancelEvent(${ev.id})">Cancel</button>`;
-        }
-        tbody.innerHTML += `
-          <tr>
-            <td><strong>${ev.title}</strong><br/><small>${ev.location}</small></td>
-            <td>${ev.category}</td>
-            <td>${new Date(ev.eventDate).toLocaleString()}</td>
-            <td>${ev.bookedCount} / ${ev.maxCapacity}</td>
-            <td><span class="badge">${ev.status}</span></td>
-            <td>${actions || "-"}</td>
-          </tr>`;
+    function updateKpis() {
+      const total = allEvents.length;
+      const live = allEvents.filter(e => e.isPublished || e.published).length;
+      const seats = allEvents.reduce((s, e) => s + Number((e.maxCapacity ?? e.MaxCapacity ?? e.totalSeats ?? e.capacity ?? e.maxSeats ?? e.seatCapacity ?? e.seats) ?? 0), 0);
+      const booked = allEvents.reduce((s, e) => s + Number((e.bookedCount ?? e.BookedCount ?? e.bookedSeats ?? e.BookedSeats ?? e.booked ?? e.bookingsCount ?? 0) ?? 0), 0);
+      document.getElementById("kpiEvents").textContent = total;
+      document.getElementById("kpiLive").textContent = live;
+      document.getElementById("kpiSeats").textContent = seats;
+      document.getElementById("kpiBooked").textContent = booked;
+    }
+
+    function renderEvents() {
+      const q = (document.getElementById("searchInput")?.value || "").toLowerCase();
+      const st = document.getElementById("statusFilter")?.value || "ALL";
+      const list = allEvents.filter(e => {
+        const pub = Boolean(e.isPublished ?? e.published ?? (String(e.status || "").toLowerCase() === "published" || String(e.status || "").toLowerCase() === "live"));
+        if (st === "PUBLISHED" && !pub) return false;
+        if (st === "DRAFT" && pub) return false;
+        const hay = `${e.title || ""} ${e.venue || ""} ${e.description || ""}`.toLowerCase();
+        return hay.includes(q);
+      });
+
+      const grid = document.getElementById("eventsGrid");
+      if (!list.length) {
+        grid.innerHTML = `<div class="panel"><p style="margin:0;color:var(--muted);">No matching events found.</p></div>`;
+        return;
       }
+
+      grid.innerHTML = list.map(e => {
+        const id = e.id ?? e.eventId;
+        const pub = Boolean(e.isPublished ?? e.published ?? (String(e.status || "").toLowerCase() === "published" || String(e.status || "").toLowerCase() === "live"));
+        const cap = Number((e.maxCapacity ?? e.MaxCapacity ?? e.totalSeats ?? e.capacity ?? e.maxSeats ?? e.seatCapacity ?? e.seats) ?? 0);
+        const booked = Number((e.bookedCount ?? e.BookedCount ?? e.bookedSeats ?? e.BookedSeats ?? e.booked ?? e.bookingsCount ?? 0) ?? 0);
+        const pct = cap > 0 ? Math.min(100, Math.round((booked / cap) * 100)) : 0;
+        const full = cap > 0 && booked >= cap;
+        return `
+          <div class="event-card">
+            <div>
+              <div class="event-top">
+                <h3 class="event-title">#${id} · ${e.title || "Untitled"}</h3>
+                <span class="badge ${pub ? "live" : "draft"}">${pub ? "LIVE" : "DRAFT"}</span>
+              </div>
+              <div class="meta" style="margin-top:8px;">
+                <span>Venue: <strong>${(e.location ?? e.Location ?? e.venue ?? e.Venue ?? "-")}</strong></span>
+                <span>Date: ${e.eventDate || e.date || "-"}</span>
+                <span>${e.description || ""}</span>
+              </div>
+              <div style="margin-top:12px;">
+                <div style="display:flex;justify-content:space-between;font-size:0.82rem;color:var(--muted);">
+                  <span>Seats: ${booked} / ${cap}</span>
+                  <span>${pct}%</span>
+                </div>
+                <div class="bar-wrap"><div class="bar-fill" style="width:${pct}%"></div></div>
+              </div>
+            </div>
+            <div class="card-actions">
+              <button class="btn-ok" ${full ? "disabled" : ""} onclick="bookEvent(${id})">${full ? "Sold Out" : "Book Seat"}</button>
+              ${!pub ? `<button onclick="publishEvent(${id})">Publish</button>` : ""}
+            </div>
+          </div>`;
+      }).join("");
     }
 
     async function createEvent() {
-      const payload = {
-        title: document.getElementById("evTitle").value,
-        category: document.getElementById("evCategory").value,
-        location: document.getElementById("evLocation").value,
-        eventDate: document.getElementById("evDate").value || new Date(Date.now() + 86400000 * 5).toISOString(),
-        maxCapacity: parseInt(document.getElementById("evCapacity").value || "1", 10),
-        description: document.getElementById("evDesc").value
-      };
-      const res = await fetch("/api/events", {
-        method: "POST",
-        headers: authHeaders(),
-        body: JSON.stringify(payload)
-      });
-      if (!res.ok) return setMsg("Could not create event", true);
-      setMsg("Event created in Draft status");
-      updateUI();
+      try {
+        const body = {
+          title: document.getElementById("evTitle").value,
+          venue: document.getElementById("evVenue").value,
+          eventDate: document.getElementById("evDate").value,
+          totalSeats: Number(document.getElementById("evSeats").value || 30),
+          description: document.getElementById("evDesc").value
+        };
+        const res = await fetch("/api/events", { method: "POST", headers: authHeaders(), body: JSON.stringify(body) });
+        const data = await res.json().catch(() => ({}));
+        show({ status: res.status, data });
+        if (res.ok) { toggleCreateBox(); await loadEvents(); }
+      } catch (err) { show({ error: String(err) }); }
     }
 
     async function publishEvent(id) {
-      const res = await fetch(`/api/events/${id}/publish`, { method: "PATCH", headers: authHeaders() });
-      if (res.ok) { setMsg("Event published"); updateUI(); }
+      try {
+        const res = await fetch(`/api/events/${id}/publish`, { method: "PUT", headers: authHeaders() });
+        const data = await res.json().catch(() => ({}));
+        show({ status: res.status, data });
+        await loadEvents();
+      } catch (err) { show({ error: String(err) }); }
     }
 
-    async function cancelEvent(id) {
-      const res = await fetch(`/api/events/${id}`, { method: "DELETE", headers: authHeaders() });
-      if (res.ok) { setMsg("Event cancelled"); updateUI(); }
+    async function bookEvent(id) {
+      try {
+        const res = await fetch(`/api/bookings/${id}`, { method: "POST", headers: authHeaders() });
+        const data = await res.json().catch(() => ({}));
+        show({ status: res.status, data });
+        await loadEvents();
+      } catch (err) { show({ error: String(err) }); }
     }
 
-    async function bookEvent(eventId) {
-      const res = await fetch(`/api/bookings/${eventId}`, { method: "POST", headers: authHeaders() });
-      const data = await res.json();
-      if (!res.ok) return setMsg(data.message || "Booking failed", true);
-      setMsg(`Booking status: ${data.status}`);
-      updateUI();
+    async function bookByInput() {
+      const id = document.getElementById("bookingEventId").value;
+      if (id) await bookEvent(id);
     }
 
-    async function loadMyBookings() {
-      const res = await fetch("/api/bookings/my", { headers: authHeaders() });
-      if (!res.ok) return;
-      const list = await res.json();
-      const tbody = document.getElementById("bookingsBody");
-      tbody.innerHTML = "";
-      for (const b of list) {
-        const btn = b.status !== "Cancelled"
-          ? `<button class="danger" onclick="cancelBooking(${b.id})">Cancel</button>`
-          : "-";
-        tbody.innerHTML += `
-          <tr>
-            <td>#${b.id}</td>
-            <td>${b.eventTitle}</td>
-            <td><span class="badge">${b.status}</span></td>
-            <td>${new Date(b.bookedAt).toLocaleString()}</td>
-            <td>${btn}</td>
-          </tr>`;
-      }
+    async function cancelByInput() {
+      const bookingId = document.getElementById("cancelBookingId").value;
+      if (!bookingId) return;
+      try {
+        const res = await fetch(`/api/bookings/${bookingId}/cancel`, { method: "POST", headers: authHeaders() });
+        const data = await res.json().catch(() => ({}));
+        show({ status: res.status, data });
+        await loadEvents();
+      } catch (err) { show({ error: String(err) }); }
     }
 
-    async function cancelBooking(bookingId) {
-      const res = await fetch(`/api/bookings/${bookingId}/cancel`, { method: "POST", headers: authHeaders() });
-      if (res.ok) { setMsg("Booking cancelled"); updateUI(); }
-    }
-
-    async function loadReports() {
-      const res = await fetch("/api/reports/summary", { headers: authHeaders() });
-      if (!res.ok) return;
-      const r = await res.json();
-      document.getElementById("statsGrid").innerHTML = `
-        <div class="stat-box"><div class="stat-val">${r.totalEvents}</div><div>Total Events</div></div>
-        <div class="stat-box"><div class="stat-val">${r.publishedEvents}</div><div>Published</div></div>
-        <div class="stat-box"><div class="stat-val">${r.confirmedBookings}</div><div>Confirmed</div></div>
-        <div class="stat-box"><div class="stat-val">${r.waitlistedBookings}</div><div>Waitlisted</div></div>
-        <div class="stat-box"><div class="stat-val">${r.utilizationPercent}%</div><div>Capacity Used</div></div>
-      `;
+    async function loadReport() {
+      try {
+        const res = await fetch("/api/reports/summary", { headers: authHeaders() });
+        const data = await res.json().catch(() => ({}));
+        document.getElementById("reportOutput").textContent = JSON.stringify(data, null, 2);
+        show({ status: res.status, data });
+      } catch (err) { show({ error: String(err) }); }
     }
 
     async function loadUsers() {
-      const res = await fetch("/api/auth/users", { headers: authHeaders() });
-      if (!res.ok) return;
-      const list = await res.json();
-      const tbody = document.getElementById("usersBody");
-      tbody.innerHTML = "";
-      for (const u of list) {
-        tbody.innerHTML += `
-          <tr>
-            <td>${u.fullName}</td>
-            <td>${u.email}</td>
-            <td><span class="badge">${u.role}</span></td>
-            <td>${u.isActive ? "Active" : "Inactive"}</td>
-          </tr>`;
-      }
+      try {
+        const res = await fetch("/api/auth/users", { headers: authHeaders() });
+        const data = await res.json().catch(() => []);
+        const users = Array.isArray(data) ? data : (data.users || []);
+        const body = document.getElementById("usersBody");
+        if (users.length) {
+          body.innerHTML = users.map(u => `
+            <tr>
+              <td>${u.fullName || u.name || "-"}</td>
+              <td>${u.email || "-"}</td>
+              <td><span class="badge">${u.role || "-"}</span></td>
+              <td>${u.isActive === false ? "Inactive" : "Active"}</td>
+            </tr>`).join("");
+        }
+        show({ status: res.status, data });
+      } catch (err) { show({ error: String(err) }); }
     }
 
     updateUI();
+    navigate();
   </script>
 </body>
 </html>
+
