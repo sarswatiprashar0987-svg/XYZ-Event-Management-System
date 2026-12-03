@@ -1,474 +1,458 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>XYZ Event Management</title>
+  <title>XYZ EventHub</title>
   <style>
-    :root {
-      --bg: #0b1020;
-      --surface: #121a2f;
-      --surface-2: #18223d;
-      --border: #27355c;
-      --text: #eef2ff;
-      --muted: #94a3b8;
-      --accent: #38bdf8;
-      --accent-2: #818cf8;
-      --ok: #22c55e;
-      --warn: #f59e0b;
-      --err: #ef4444;
-    }
     * { box-sizing: border-box; }
     body {
       margin: 0;
-      font-family: Segoe UI, system-ui, -apple-system, sans-serif;
-      background: radial-gradient(circle at top right, #172554 0%, var(--bg) 52%);
-      color: var(--text);
+      font-family: "Segoe UI", system-ui, sans-serif;
+      background: #0b1020;
+      color: #f1f5f9;
       min-height: 100vh;
     }
     header {
-      position: sticky; top: 0; z-index: 20;
-      backdrop-filter: blur(12px);
-      background: rgba(11, 16, 32, 0.85);
-      border-bottom: 1px solid var(--border);
-      padding: 12px 24px;
-      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px;
+      background: #111827;
+      border-bottom: 1px solid #1f2937;
+      padding: 14px 24px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
     }
-    .brand { font-weight: 700; font-size: 1.05rem; letter-spacing: 0.3px; }
-    .brand span { color: var(--accent); }
+    .brand { font-weight: 700; font-size: 1.05rem; }
+    .brand span { color: #38bdf8; }
     nav { display: flex; flex-wrap: wrap; gap: 8px; }
-    .nav-link {
-      text-decoration: none; color: var(--muted);
-      padding: 7px 14px; border-radius: 999px; font-size: 0.9rem; font-weight: 500;
-      border: 1px solid transparent; transition: 0.15s;
+    button, input, select {
+      font-family: inherit;
+      font-size: 14px;
+      padding: 9px 12px;
+      border-radius: 8px;
+      border: 1px solid #334155;
+      background: #1e293b;
+      color: #f8fafc;
     }
-    .nav-link:hover { color: var(--text); background: var(--surface-2); }
-    .nav-link.active {
-      color: #061024; background: linear-gradient(135deg, var(--accent), var(--accent-2)); font-weight: 600;
+    button { cursor: pointer; font-weight: 600; }
+    button:hover:not(:disabled) { background: #2563eb; border-color: #2563eb; }
+    button:disabled { opacity: 0.45; cursor: not-allowed; }
+    main { max-width: 1120px; margin: 24px auto; padding: 0 18px 40px; }
+    .msg {
+      padding: 12px 16px;
+      border-radius: 10px;
+      margin-bottom: 18px;
+      background: #172554;
+      border: 1px solid #3b82f6;
+      display: none;
     }
-    .auth-pill {
-      display: flex; align-items: center; gap: 10px;
-      background: var(--surface); border: 1px solid var(--border);
-      padding: 6px 12px; border-radius: 999px; font-size: 0.85rem;
-    }
-    .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--warn); }
-    .dot.ok { background: var(--ok); }
-    main { max-width: 1180px; margin: 24px auto; padding: 0 20px 40px; }
-    .page { display: none; animation: fadeIn 0.18s ease; }
-    .page.active { display: block; }
-    @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
-
-    .kpi-grid {
-      display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-      gap: 14px; margin-bottom: 20px;
+    .msg.ok { background: #064e3b; border-color: #10b981; color: #d1fae5; }
+    .msg.err { background: #4c0519; border-color: #f43f5e; color: #ffe4e6; }
+    .sec { display: none; }
+    .sec.active { display: block; }
+    .kpis {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 12px;
+      margin-bottom: 16px;
     }
     .kpi {
-      background: linear-gradient(160deg, var(--surface-2), var(--surface));
-      border: 1px solid var(--border); border-radius: 14px; padding: 16px;
+      background: #111827;
+      border: 1px solid #1f2937;
+      border-radius: 12px;
+      padding: 14px;
     }
-    .kpi .label { color: var(--muted); font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.5px; }
-    .kpi .val { font-size: 1.65rem; font-weight: 700; margin-top: 6px; }
-
-    .toolbar {
-      display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between;
-      margin-bottom: 18px; background: var(--surface); padding: 12px 14px;
-      border-radius: 14px; border: 1px solid var(--border);
+    .kpi small { color: #94a3b8; display: block; text-transform: uppercase; font-size: 11px; }
+    .kpi strong { font-size: 24px; display: block; margin-top: 6px; }
+    .cards {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+      gap: 14px;
+      margin-top: 16px;
     }
-    .filters { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
-    input, select, button {
-      font-family: inherit; font-size: 0.9rem; border-radius: 10px;
-      border: 1px solid var(--border); background: var(--surface-2); color: var(--text); padding: 8px 12px;
+    .card {
+      background: #111827;
+      border: 1px solid #1f2937;
+      border-radius: 12px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 12px;
     }
-    button { cursor: pointer; font-weight: 600; transition: 0.15s; }
-    button:hover:not(:disabled) { filter: brightness(1.12); }
-    button:disabled { opacity: 0.45; cursor: not-allowed; }
-    .btn-primary {
-      background: linear-gradient(135deg, var(--accent), var(--accent-2));
-      color: #061024; border: none;
-    }
-    .btn-ok { background: rgba(34, 197, 94, 0.16); color: #86efac; border-color: rgba(34, 197, 94, 0.4); }
-    .btn-danger { background: rgba(239, 68, 68, 0.16); color: #fca5a5; border-color: rgba(239, 68, 68, 0.4); }
-
-    .event-grid {
-      display: grid; grid-template-columns: repeat(auto-fill, minmax(310px, 1fr)); gap: 16px;
-    }
-    .event-card {
-      background: var(--surface); border: 1px solid var(--border); border-radius: 16px;
-      padding: 18px; display: flex; flex-direction: column; justify-content: space-between; gap: 14px;
-    }
-    .event-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
-    .event-title { margin: 0; font-size: 1.1rem; }
-    .badge {
-      padding: 3px 10px; border-radius: 999px; font-size: 0.75rem; font-weight: 700;
-      background: rgba(56, 189, 248, 0.15); color: var(--accent);
-    }
-    .badge.live { background: rgba(34, 197, 94, 0.18); color: #86efac; }
-    .badge.draft { background: rgba(245, 158, 11, 0.18); color: #fcd34d; }
-    .meta { color: var(--muted); font-size: 0.85rem; display: flex; flex-direction: column; gap: 4px; }
-    .bar-wrap { background: #0b1020; border-radius: 999px; height: 8px; overflow: hidden; margin-top: 6px; }
-    .bar-fill { height: 100%; background: linear-gradient(90deg, var(--accent), var(--accent-2)); }
-    .card-actions { display: flex; flex-wrap: wrap; gap: 8px; }
-
-    .panel {
-      background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 20px;
-      max-width: 680px;
-    }
-    .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; margin: 14px 0; }
-    table { width: 100%; border-collapse: collapse; background: var(--surface); border-radius: 14px; overflow: hidden; }
-    th, td { padding: 12px 14px; text-align: left; border-bottom: 1px solid var(--border); font-size: 0.9rem; }
-    th { background: var(--surface-2); color: var(--muted); font-size: 0.8rem; text-transform: uppercase; }
-
-    .console-box {
-      margin-top: 24px; background: #070b16; border: 1px solid var(--border); border-radius: 14px; padding: 14px;
-    }
-    pre { margin: 8px 0 0; white-space: pre-wrap; word-break: break-word; color: #cbd5e1; font-size: 0.82rem; }
+    .row { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 12px; align-items: center; }
+    .actions { display: flex; flex-wrap: wrap; gap: 8px; }
+    table { width: 100%; border-collapse: collapse; background: #111827; margin-top: 12px; }
+    th, td { border: 1px solid #1f2937; padding: 10px; text-align: left; }
+    th { background: #1e293b; color: #cbd5e1; font-size: 13px; }
   </style>
 </head>
 <body>
   <header>
     <div class="brand">XYZ <span>EventHub</span></div>
-    <nav id="nav">
-      <a class="nav-link" href="#events" data-page="events">Events</a>
-      <a class="nav-link" href="#bookings" data-page="bookings">Bookings</a>
-      <a class="nav-link" href="#reports" data-page="reports">Reports</a>
-      <a class="nav-link" href="#users" data-page="users">Users</a>
-      <a class="nav-link" href="#login" data-page="login">Login</a>
+    <nav>
+      <button type="button" onclick="showSec('events')">Events</button>
+      <button type="button" onclick="showSec('create')">Create Event</button>
+      <button type="button" onclick="showSec('bookings')">Bookings</button>
+      <button type="button" onclick="showSec('reports')">Reports</button>
+      <button type="button" onclick="showSec('users')">Users</button>
+      <button type="button" onclick="showSec('login')">Login</button>
     </nav>
-    <div class="auth-pill">
-      <span class="dot" id="authDot"></span>
-      <span id="authStatus">Not logged in</span>
-    </div>
+    <span id="userBadge">Not logged in</span>
   </header>
 
   <main>
-    <section id="page-events" class="page">
-      <div class="kpi-grid">
-        <div class="kpi"><div class="label">Total Events</div><div class="val" id="kpiEvents">0</div></div>
-        <div class="kpi"><div class="label">Published Live</div><div class="val" id="kpiLive">0</div></div>
-        <div class="kpi"><div class="label">Total Capacity</div><div class="val" id="kpiSeats">0</div></div>
-        <div class="kpi"><div class="label">Booked Seats</div><div class="val" id="kpiBooked">0</div></div>
+    <div id="msgBox" class="msg"></div>
+
+    <section id="sec-events" class="sec active">
+      <div class="kpis">
+        <div class="kpi"><small>Total Events</small><strong id="kTotal">0</strong></div>
+        <div class="kpi"><small>Live Events</small><strong id="kLive">0</strong></div>
+        <div class="kpi"><small>Total Capacity</small><strong id="kCap">0</strong></div>
+        <div class="kpi"><small>Booked Seats</small><strong id="kBooked">0</strong></div>
       </div>
 
-      <div class="toolbar">
-        <div class="filters">
-          <input id="searchInput" placeholder="Search title or venue..." oninput="renderEvents()" />
-          <select id="statusFilter" onchange="renderEvents()">
-            <option value="ALL">All Status</option>
-            <option value="PUBLISHED">Published Only</option>
-            <option value="DRAFT">Draft Only</option>
-          </select>
-          <button onclick="loadEvents()">Refresh</button>
-        </div>
-        <button class="btn-primary" id="toggleCreateBtn" onclick="toggleCreateBox()">+ Create Event</button>
+      <div class="row">
+        <input id="qInput" type="text" placeholder="Search title or location..." oninput="drawEvents()" />
+        <select id="stSelect" onchange="drawEvents()">
+          <option value="ALL">All</option>
+          <option value="PUBLISHED">Live</option>
+          <option value="DRAFT">Draft</option>
+        </select>
+        <button type="button" onclick="getEvents(true)">Refresh</button>
+        <button type="button" onclick="showSec('create')">+ New Event</button>
       </div>
-
-      <div id="createBox" class="panel" style="display:none; margin-bottom: 20px;">
-        <h3 style="margin-top:0;">New Event</h3>
-        <div class="form-grid">
-          <input id="evTitle" placeholder="Event Title" />
-          <input id="evVenue" placeholder="Venue" />
-          <input id="evDate" type="date" />
-          <input id="evSeats" type="number" min="1" value="30" placeholder="Total Seats" />
-        </div>
-        <input id="evDesc" style="width:100%; margin-bottom:12px;" placeholder="Description" />
-        <button type="button" id="saveEventBtn" class="btn-primary" onclick="saveNewEvent()">Save Event</button>
-      </div>
-
-      <div class="event-grid" id="eventsGrid"></div>
+      <div id="eventCards" class="cards"></div>
     </section>
 
-    <section id="page-bookings" class="page">
-      <div class="toolbar">
-        <h2 style="margin:0;">Bookings & Seat Reservations</h2>
-        <div class="filters">
-          <input id="bookingEventId" type="number" min="1" placeholder="Event ID" style="width:130px;" />
-          <button class="btn-primary" onclick="bookByInput()">Book Seat</button>
-          <input id="cancelBookingId" type="number" min="1" placeholder="Booking ID" style="width:140px;" />
-          <button class="btn-danger" onclick="cancelByInput()">Cancel Booking</button>
-        </div>
+    <section id="sec-create" class="sec">
+      <h2>Create Event</h2>
+      <div class="row">
+        <input id="tInput" type="text" placeholder="Title" />
+        <input id="cInput" type="text" value="General" placeholder="Category" />
+        <input id="lInput" type="text" placeholder="Location" />
+        <input id="dInput" type="date" />
+        <input id="capInput" type="number" min="1" value="30" />
       </div>
-      <p style="color:var(--muted);">Tip: Events page ke kisi bhi card se direct <strong>Book Seat</strong> click kar sakte hain; booking ID se yahan cancel kar sakte hain.</p>
+      <div class="row">
+        <input id="descInput" type="text" placeholder="Description" style="flex:1; min-width:220px;" />
+        <button type="button" onclick="addEvent()">Save Event</button>
+      </div>
     </section>
 
-    <section id="page-reports" class="page">
-      <div class="toolbar">
-        <h2 style="margin:0;">Summary Report</h2>
-        <button class="btn-primary" onclick="loadReport()">Load Summary</button>
+    <section id="sec-bookings" class="sec">
+      <h2>Bookings</h2>
+      <div class="row">
+        <input id="bEvId" type="number" min="1" placeholder="Event ID" />
+        <button type="button" onclick="doBook()">Book Seat</button>
       </div>
-      <div class="panel" id="reportCard"><pre id="reportOutput">Click "Load Summary" to fetch /api/reports/summary.</pre></div>
+      <div class="row">
+        <input id="cBkId" type="number" min="1" placeholder="Booking ID" />
+        <button type="button" onclick="doCancel()">Cancel Booking</button>
+      </div>
     </section>
 
-    <section id="page-users" class="page">
-      <div class="toolbar">
-        <h2 style="margin:0;">Users Directory</h2>
-        <button class="btn-primary" onclick="loadUsers()">Load Users</button>
-      </div>
+    <section id="sec-reports" class="sec">
+      <h2>Reports</h2>
+      <button type="button" onclick="getReport()">Load Report</button>
+      <div id="reportBox" class="cards"></div>
+    </section>
+
+    <section id="sec-users" class="sec">
+      <h2>Users</h2>
+      <button type="button" onclick="getUsers()">Load Users</button>
       <table>
-        <thead>
-          <tr><th>Name</th><th>Email</th><th>Role</th><th>Status</th></tr>
-        </thead>
-        <tbody id="usersBody">
-          <tr><td colspan="4" style="color:var(--muted);">No users loaded yet.</td></tr>
-        </tbody>
+        <thead><tr><th>Name</th><th>Email</th><th>Role</th><th>Status</th></tr></thead>
+        <tbody id="usersTbody"><tr><td colspan="4">Click Load Users</td></tr></tbody>
       </table>
     </section>
 
-    <section id="page-login" class="page">
-      <div class="panel">
-        <h2 style="margin-top:0;">Account Sign In</h2>
-        <div class="form-grid">
-          <input id="loginEmail" value="admin@xyzevents.com" placeholder="Email" />
-          <input id="loginPassword" type="password" value="Admin@123" placeholder="Password" />
-        </div>
-        <button class="btn-primary" onclick="login()">Login</button>
-        <button onclick="logout()">Logout</button>
+    <section id="sec-login" class="sec">
+      <h2>Login</h2>
+      <div class="row">
+        <input id="emInput" type="email" value="admin@xyzevents.com" />
+        <input id="pwInput" type="password" value="Admin@123" />
+        <button type="button" onclick="doLogin()">Sign In</button>
+        <button type="button" onclick="doLogout()">Sign Out</button>
       </div>
     </section>
-
-    <div class="console-box">
-      <strong style="font-size:0.85rem; color:var(--accent);">API Response Log</strong>
-      <pre id="out">Ready.</pre>
-    </div>
   </main>
 
   <script>
-    let allEvents = [];
-    const show = (obj) => { document.getElementById("out").textContent = typeof obj === "string" ? obj : JSON.stringify(obj, null, 2); };
-    const getToken = () => localStorage.getItem("jwtToken") || "";
-    const authHeaders = () => {
-      const h = { "Content-Type": "application/json" };
-      const t = getToken();
-      if (t) h["Authorization"] = `Bearer ${t}`;
+    var eventsData = [];
+
+    function say(text, kind) {
+      var box = document.getElementById("msgBox");
+      box.className = "msg" + (kind ? " " + kind : "");
+      box.style.display = "block";
+      box.textContent = text;
+    }
+
+    function pickMsg(d, fallback) {
+      if (!d) return fallback;
+      if (typeof d === "string") return d || fallback;
+      return d.message || d.Message || d.error || d.Error || d.title || d.detail || fallback;
+    }
+
+    function hdrs() {
+      var h = { "Content-Type": "application/json" };
+      var tok = localStorage.getItem("jwtToken");
+      if (tok) h["Authorization"] = "Bearer " + tok;
       return h;
-    };
+    }
 
-    function updateUI() {
-      const t = getToken();
-      const user = JSON.parse(localStorage.getItem("jwtUser") || "null");
-      const dot = document.getElementById("authDot");
-      const status = document.getElementById("authStatus");
-      if (t) {
-        dot.classList.add("ok");
-        status.textContent = user ? `${user.fullName || user.email} (${user.role || "User"})` : "Authenticated";
-      } else {
-        dot.classList.remove("ok");
-        status.textContent = "Not logged in";
+    function refreshBadge() {
+      var tok = localStorage.getItem("jwtToken");
+      document.getElementById("userBadge").textContent = tok ? "Signed In" : "Not logged in";
+    }
+
+    function showSec(name) {
+      var all = document.querySelectorAll(".sec");
+      for (var i = 0; i < all.length; i++) {
+        all[i].classList.remove("active");
       }
+      var target = document.getElementById("sec-" + name);
+      if (target) target.classList.add("active");
+      if (name === "events") getEvents(false);
+      if (name === "reports") getReport();
+      if (name === "users") getUsers();
     }
 
-    function navigate() {
-      const page = (location.hash || "#events").replace("#", "");
-      const valid = ["events", "bookings", "reports", "users", "login"];
-      const target = valid.includes(page) ? page : "events";
-      document.querySelectorAll(".page").forEach(p => p.classList.toggle("active", p.id === `page-${target}`));
-      document.querySelectorAll(".nav-link").forEach(a => a.classList.toggle("active", a.dataset.page === target));
-      if (target === "events") loadEvents();
-      if (target === "reports") loadReport();
-      if (target === "users") loadUsers();
+    function isLiveEvent(ev) {
+      if (typeof ev.isPublished === "boolean") return ev.isPublished;
+      if (typeof ev.published === "boolean") return ev.published;
+      var s = String(ev.status || "").toLowerCase();
+      return s === "published" || s === "live";
     }
 
-    window.addEventListener("hashchange", navigate);
-
-    function toggleCreateBox() {
-      const box = document.getElementById("createBox");
-      box.style.display = box.style.display === "none" ? "block" : "none";
+    function getCap(ev) {
+      return Number(ev.maxCapacity ?? ev.MaxCapacity ?? ev.totalSeats ?? ev.capacity ?? 0) || 0;
     }
 
-    async function login() {
-      try {
-        const email = document.getElementById("loginEmail").value;
-        const password = document.getElementById("loginPassword").value;
-        const res = await fetch("/api/auth/login", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ email, password })
-        });
-        const data = await res.json().catch(() => ({}));
-        if (res.ok && data.token) {
-          localStorage.setItem("jwtToken", data.token);
-          if (data.user) localStorage.setItem("jwtUser", JSON.stringify(data.user));
-          updateUI();
-          location.hash = "#events";
-          await loadEvents();
-        }
-        show({ status: res.status, data });
-      } catch (err) { show({ error: String(err) }); }
-    }
-
-    function logout() {
-      localStorage.removeItem("jwtToken");
-      localStorage.removeItem("jwtUser");
-      updateUI();
-      show("Logged out.");
-    }
-
-    async function loadEvents() {
-      try {
-        const res = await fetch("/api/events", { headers: authHeaders() });
-        const data = await res.json().catch(() => []);
-        allEvents = Array.isArray(data) ? data : (data.items || data.events || []);
-        updateKpis();
-        renderEvents();
-      } catch (err) { show({ error: String(err) }); }
+    function getBooked(ev) {
+      return Number(ev.bookedCount ?? ev.BookedCount ?? ev.bookedSeats ?? ev.booked ?? 0) || 0;
     }
 
     function updateKpis() {
-      const total = allEvents.length;
-      const live = allEvents.filter(e => e.isPublished || e.published).length;
-      const seats = allEvents.reduce((s, e) => s + Number((e.maxCapacity ?? e.MaxCapacity ?? e.totalSeats ?? e.capacity ?? e.maxSeats ?? e.seatCapacity ?? e.seats) ?? 0), 0);
-      const booked = allEvents.reduce((s, e) => s + Number((e.bookedCount ?? e.BookedCount ?? e.bookedSeats ?? e.BookedSeats ?? e.booked ?? e.bookingsCount ?? 0) ?? 0), 0);
-      document.getElementById("kpiEvents").textContent = total;
-      document.getElementById("kpiLive").textContent = live;
-      document.getElementById("kpiSeats").textContent = seats;
-      document.getElementById("kpiBooked").textContent = booked;
+      var total = eventsData.length;
+      var live = 0, cap = 0, booked = 0;
+      for (var i = 0; i < eventsData.length; i++) {
+        if (isLiveEvent(eventsData[i])) live++;
+        cap += getCap(eventsData[i]);
+        booked += getBooked(eventsData[i]);
+      }
+      document.getElementById("kTotal").textContent = total;
+      document.getElementById("kLive").textContent = live;
+      document.getElementById("kCap").textContent = cap;
+      document.getElementById("kBooked").textContent = booked;
     }
 
-    function renderEvents() {
-      const q = (document.getElementById("searchInput")?.value || "").toLowerCase();
-      const st = document.getElementById("statusFilter")?.value || "ALL";
-      const list = allEvents.filter(e => {
-        const pub = Boolean(e.isPublished ?? e.published ?? (String(e.status || "").toLowerCase() === "published" || String(e.status || "").toLowerCase() === "live"));
+    function doLogin() {
+      var email = document.getElementById("emInput").value;
+      var password = document.getElementById("pwInput").value;
+      fetch("/api/auth/login", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email: email, password: password })
+      })
+      .then(function(r) { return r.text().then(function(t) { var d = {}; try { d = t ? JSON.parse(t) : {}; } catch (_) { d = t; } return { ok: r.ok, status: r.status, d: d }; }); })
+      .then(function(res) {
+        if (res.ok && res.d && res.d.token) {
+          localStorage.setItem("jwtToken", res.d.token);
+          refreshBadge();
+          say("Login successful.", "ok");
+          showSec("events");
+        } else {
+          say(pickMsg(res.d, "Login failed (" + res.status + ")."), "err");
+        }
+      })
+      .catch(function() { say("Login error.", "err"); });
+    }
+
+    function doLogout() {
+      localStorage.removeItem("jwtToken");
+      refreshBadge();
+      say("Logged out.", "ok");
+    }
+
+    function getEvents(showMsg) {
+      fetch("/api/events", { headers: hdrs() })
+      .then(function(r) { return r.text().then(function(t) { var d = []; try { d = t ? JSON.parse(t) : []; } catch (_) { d = []; } return { ok: r.ok, status: r.status, d: d }; }); })
+      .then(function(res) {
+        if (!res.ok) {
+          say(pickMsg(res.d, "Events load status: " + res.status), "err");
+          return;
+        }
+        eventsData = Array.isArray(res.d) ? res.d : (res.d.items || res.d.events || []);
+        updateKpis();
+        drawEvents();
+        if (showMsg) say("Events refreshed (" + eventsData.length + ").", "ok");
+      })
+      .catch(function() { say("Error loading events.", "err"); });
+    }
+
+    function drawEvents() {
+      var q = (document.getElementById("qInput").value || "").toLowerCase();
+      var st = document.getElementById("stSelect").value;
+      var box = document.getElementById("eventCards");
+      var list = eventsData.filter(function(ev) {
+        var pub = isLiveEvent(ev);
         if (st === "PUBLISHED" && !pub) return false;
         if (st === "DRAFT" && pub) return false;
-        const hay = `${e.title || ""} ${e.venue || ""} ${e.description || ""}`.toLowerCase();
-        return hay.includes(q);
+        var text = ((ev.title || "") + " " + (ev.location || ev.venue || "") + " " + (ev.description || "")).toLowerCase();
+        return text.indexOf(q) !== -1;
       });
 
-      const grid = document.getElementById("eventsGrid");
       if (!list.length) {
-        grid.innerHTML = `<div class="panel"><p style="margin:0;color:var(--muted);">No matching events found.</p></div>`;
+        box.innerHTML = "<div class='card'>No events found.</div>";
         return;
       }
 
-      grid.innerHTML = list.map(e => {
-        const id = e.id ?? e.eventId;
-        const pub = Boolean(e.isPublished ?? e.published ?? (String(e.status || "").toLowerCase() === "published" || String(e.status || "").toLowerCase() === "live"));
-        const cap = Number((e.maxCapacity ?? e.MaxCapacity ?? e.totalSeats ?? e.capacity ?? e.maxSeats ?? e.seatCapacity ?? e.seats) ?? 0);
-        const booked = Number((e.bookedCount ?? e.BookedCount ?? e.bookedSeats ?? e.BookedSeats ?? e.booked ?? e.bookingsCount ?? 0) ?? 0);
-        const pct = cap > 0 ? Math.min(100, Math.round((booked / cap) * 100)) : 0;
-        const full = cap > 0 && booked >= cap;
-        return `
-          <div class="event-card">
-            <div>
-              <div class="event-top">
-                <h3 class="event-title">#${id} ÃƒÆ’Ã†â€™ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â· ${e.title || "Untitled"}</h3>
-                <span class="badge ${pub ? "live" : "draft"}">${pub ? "LIVE" : "DRAFT"}</span>
-              </div>
-              <div class="meta" style="margin-top:8px;">
-                <span>Venue: <strong>${(e.location ?? e.Location ?? e.venue ?? e.Venue ?? "-")}</strong></span>
-                <span>Date: ${e.eventDate || e.date || "-"}</span>
-                <span>${e.description || ""}</span>
-              </div>
-              <div style="margin-top:12px;">
-                <div style="display:flex;justify-content:space-between;font-size:0.82rem;color:var(--muted);">
-                  <span>Seats: ${booked} / ${cap}</span>
-                  <span>${pct}%</span>
-                </div>
-                <div class="bar-wrap"><div class="bar-fill" style="width:${pct}%"></div></div>
-              </div>
-            </div>
-            <div class="card-actions">
-              <button class="btn-ok" ${full ? "disabled" : ""} onclick="bookEvent(${id})">${full ? "Sold Out" : "Book Seat"}</button>
-              ${!pub ? `<button onclick="publishEvent(${id})">Publish</button>` : ""}
-            </div>
-          </div>`;
-      }).join("");
-    }
-
-    async function saveNewEvent() {
-      try {
-        const Title = (document.getElementById("evTitle")?.value || "IT Meeting").trim() || "IT Meeting";
-        const Venue = (document.getElementById("evVenue")?.value || "Main Hall").trim() || "Main Hall";
-        const rawDate = document.getElementById("evDate")?.value;
-        const EventDate = rawDate ? new Date(${rawDate}T00:00:00Z).toISOString() : new Date().toISOString();
-        const Description = (document.getElementById("evDesc")?.value || "Event details").trim() || "Event details";
-        const MaxCapacity = Math.max(1, Number(document.getElementById("evSeats")?.value || 30));
-        const body = {
-          Title,
-          Venue,
-          EventDate,
-          Description,
-          MaxCapacity,
-          BookedCount: 0,
-          Status: "Published",
-          OrganiserId: 1
-        };
-        const res = await fetch("/api/events", {
-          method: "POST",
-          headers: authHeaders(),
-          body: JSON.stringify(body)
-        });
-        const data = await res.json().catch(() => ({}));
-        show({ status: res.status, data });
-        if (res.ok) { toggleCreateBox(); await loadEvents(); }
-      } catch (err) { show({ error: String(err) }); }
-    }
-
-    async function publishEvent(id) {
-      try {
-        const res = await fetch(`/api/events/${id}/publish`, { method: "PUT", headers: authHeaders() });
-        const data = await res.json().catch(() => ({}));
-        show({ status: res.status, data });
-        await loadEvents();
-      } catch (err) { show({ error: String(err) }); }
-    }
-
-    async function bookEvent(id) {
-      try {
-        const res = await fetch(`/api/bookings/${id}`, { method: "POST", headers: authHeaders() });
-        const data = await res.json().catch(() => ({}));
-        show({ status: res.status, data });
-        await loadEvents();
-      } catch (err) { show({ error: String(err) }); }
-    }
-
-    async function bookByInput() {
-      const id = document.getElementById("bookingEventId").value;
-      if (id) await bookEvent(id);
-    }
-
-    async function cancelByInput() {
-      const bookingId = document.getElementById("cancelBookingId").value;
-      if (!bookingId) return;
-      try {
-        const res = await fetch(`/api/bookings/${bookingId}/cancel`, { method: "POST", headers: authHeaders() });
-        const data = await res.json().catch(() => ({}));
-        show({ status: res.status, data });
-        await loadEvents();
-      } catch (err) { show({ error: String(err) }); }
-    }
-
-    async function loadReport() {
-      try {
-        const res = await fetch("/api/reports/summary", { headers: authHeaders() });
-        const data = await res.json().catch(() => ({}));
-        document.getElementById("reportOutput").textContent = JSON.stringify(data, null, 2);
-        show({ status: res.status, data });
-      } catch (err) { show({ error: String(err) }); }
-    }
-
-    async function loadUsers() {
-      try {
-        const res = await fetch("/api/auth/users", { headers: authHeaders() });
-        const data = await res.json().catch(() => []);
-        const users = Array.isArray(data) ? data : (data.users || []);
-        const body = document.getElementById("usersBody");
-        if (users.length) {
-          body.innerHTML = users.map(u => `
-            <tr>
-              <td>${u.fullName || u.name || "-"}</td>
-              <td>${u.email || "-"}</td>
-              <td><span class="badge">${u.role || "-"}</span></td>
-              <td>${u.isActive === false ? "Inactive" : "Active"}</td>
-            </tr>`).join("");
+      var html = "";
+      for (var i = 0; i < list.length; i++) {
+        var ev = list[i];
+        var id = ev.id || ev.eventId || 0;
+        var pub = isLiveEvent(ev);
+        var cap = getCap(ev);
+        var booked = getBooked(ev);
+        var full = cap > 0 && booked >= cap;
+        html += "<div class='card'>";
+        html += "<div>";
+        html += "<h3>#" + id + " · " + (ev.title || "Event") + " [" + (pub ? "LIVE" : "DRAFT") + "]</h3>";
+        html += "<p>Location: " + (ev.location || ev.venue || "-") + "</p>";
+        html += "<p>Seats: " + booked + " / " + cap + "</p>";
+        if (ev.description) html += "<p>" + ev.description + "</p>";
+        html += "</div>";
+        html += "<div class='actions'>";
+        html += "<button type='button' " + (full ? "disabled" : "") + " onclick='bookById(" + id + ")'>" + (full ? "Full" : "Book Seat") + "</button>";
+        if (!pub) {
+          html += "<button type='button' onclick='pubById(" + id + ")'>Publish</button>";
         }
-        show({ status: res.status, data });
-      } catch (err) { show({ error: String(err) }); }
+        html += "</div>";
+        html += "</div>";
+      }
+      box.innerHTML = html;
     }
 
-    updateUI();
-    navigate();
+    function addEvent() {
+      var Title = (document.getElementById("tInput").value || "Meeting").trim() || "Meeting";
+      var Category = (document.getElementById("cInput").value || "General").trim() || "General";
+      var Location = (document.getElementById("lInput").value || "Main Hall").trim() || "Main Hall";
+      var Description = (document.getElementById("descInput").value || "Event details").trim() || "Event details";
+      var rawDate = document.getElementById("dInput").value;
+      var EventDate = rawDate ? new Date(rawDate + "T00:00:00Z").toISOString() : new Date().toISOString();
+      var MaxCapacity = Math.max(1, Number(document.getElementById("capInput").value || 30));
+
+      fetch("/api/events", {
+        method: "POST",
+        headers: hdrs(),
+        body: JSON.stringify({
+          Title: Title,
+          Category: Category,
+          Description: Description,
+          Location: Location,
+          EventDate: EventDate,
+          MaxCapacity: MaxCapacity
+        })
+      })
+      .then(function(r) { return r.text().then(function(t) { var d = {}; try { d = t ? JSON.parse(t) : {}; } catch (_) { d = t; } return { ok: r.ok, status: r.status, d: d }; }); })
+      .then(function(res) {
+        if (res.ok) {
+          say("Event created (" + res.status + ").", "ok");
+          showSec("events");
+        } else {
+          say(pickMsg(res.d, "Save failed (" + res.status + ")."), "err");
+        }
+      })
+      .catch(function() { say("Save error.", "err"); });
+    }
+
+    function pubById(id) {
+      fetch("/api/events/" + id + "/publish", { method: "POST", headers: hdrs() })
+      .then(function(r) {
+        if (r.status === 405) {
+          return fetch("/api/events/" + id + "/publish", { method: "PATCH", headers: hdrs() });
+        }
+        return r;
+      })
+      .then(function(r) { return r.text().then(function(t) { var d = {}; try { d = t ? JSON.parse(t) : {}; } catch (_) { d = t; } return { ok: r.ok, status: r.status, d: d }; }); })
+      .then(function(res) {
+        say(res.ok ? "Event #" + id + " published." : pickMsg(res.d, "Publish failed (" + res.status + ")."), res.ok ? "ok" : "err");
+        getEvents(false);
+      })
+      .catch(function() { say("Publish error.", "err"); });
+    }
+
+    function bookById(id) {
+      fetch("/api/bookings/" + id, { method: "POST", headers: hdrs() })
+      .then(function(r) { return r.text().then(function(t) { var d = {}; try { d = t ? JSON.parse(t) : {}; } catch (_) { d = t; } return { ok: r.ok, status: r.status, d: d }; }); })
+      .then(function(res) {
+        if (res.ok) {
+          var bkId = res.d && (res.d.id || res.d.bookingId);
+          say("Seat booked for Event #" + id + (bkId ? " (Booking ID: " + bkId + ")" : "") + ".", "ok");
+        } else {
+          say(pickMsg(res.d, "Booking failed (" + res.status + ")."), "err");
+        }
+        getEvents(false);
+      })
+      .catch(function() { say("Booking error.", "err"); });
+    }
+
+    function doBook() {
+      var id = Number(document.getElementById("bEvId").value || 0);
+      if (id > 0) bookById(id);
+      else say("Enter valid Event ID.", "err");
+    }
+
+    function doCancel() {
+      var id = Number(document.getElementById("cBkId").value || 0);
+      if (!id || id < 1) { say("Enter valid Booking ID.", "err"); return; }
+      fetch("/api/bookings/" + id + "/cancel", { method: "POST", headers: hdrs() })
+      .then(function(r) { return r.text().then(function(t) { var d = {}; try { d = t ? JSON.parse(t) : {}; } catch (_) { d = t; } return { ok: r.ok, status: r.status, d: d }; }); })
+      .then(function(res) {
+        say(res.ok ? "Booking #" + id + " cancelled." : pickMsg(res.d, "Cancel failed (" + res.status + ")."), res.ok ? "ok" : "err");
+        getEvents(false);
+      })
+      .catch(function() { say("Cancel error.", "err"); });
+    }
+
+    function getReport() {
+      fetch("/api/reports/summary", { headers: hdrs() })
+      .then(function(r) { return r.text().then(function(t) { var d = {}; try { d = t ? JSON.parse(t) : {}; } catch (_) { d = {}; } return { ok: r.ok, status: r.status, d: d }; }); })
+      .then(function(res) {
+        if (!res.ok) { say(pickMsg(res.d, "Report status: " + res.status), "err"); return; }
+        var box = document.getElementById("reportBox");
+        var html = "";
+        for (var k in res.d) {
+          var val = typeof res.d[k] === "object" && res.d[k] !== null ? JSON.stringify(res.d[k]) : res.d[k];
+          html += "<div class='card'><small>" + k + "</small><strong>" + val + "</strong></div>";
+        }
+        box.innerHTML = html || "<div class='card'>No summary data.</div>";
+      })
+      .catch(function() { say("Report error.", "err"); });
+    }
+
+    function getUsers() {
+      fetch("/api/auth/users", { headers: hdrs() })
+      .then(function(r) { return r.text().then(function(t) { var d = []; try { d = t ? JSON.parse(t) : []; } catch (_) { d = []; } return { ok: r.ok, status: r.status, d: d }; }); })
+      .then(function(res) {
+        if (!res.ok) { say(pickMsg(res.d, "Users status: " + res.status), "err"); return; }
+        var list = Array.isArray(res.d) ? res.d : (res.d.users || []);
+        var tb = document.getElementById("usersTbody");
+        if (!list.length) { tb.innerHTML = "<tr><td colspan='4'>No users</td></tr>"; return; }
+        var html = "";
+        for (var i = 0; i < list.length; i++) {
+          var u = list[i];
+          html += "<tr><td>" + (u.fullName || u.name || "-") + "</td><td>" + (u.email || "-") + "</td><td>" + (u.role || "-") + "</td><td>" + (u.isActive === false ? "Inactive" : "Active") + "</td></tr>";
+        }
+        tb.innerHTML = html;
+      })
+      .catch(function() { say("Users error.", "err"); });
+    }
+
+    refreshBadge();
+    getEvents(false);
   </script>
 </body>
 </html>
-
