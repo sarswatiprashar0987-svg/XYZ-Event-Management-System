@@ -171,7 +171,7 @@
           <input id="evSeats" type="number" min="1" value="30" placeholder="Total Seats" />
         </div>
         <input id="evDesc" style="width:100%; margin-bottom:12px;" placeholder="Description" />
-        <button class="btn-primary" onclick="createEvent()">Save Event</button>
+        <button type="button" id="saveEventBtn" class="btn-primary" onclick="saveNewEvent()">Save Event</button>
       </div>
 
       <div class="event-grid" id="eventsGrid"></div>
@@ -351,7 +351,7 @@
           <div class="event-card">
             <div>
               <div class="event-top">
-                <h3 class="event-title">#${id} · ${e.title || "Untitled"}</h3>
+                <h3 class="event-title">#${id} ÃƒÆ’Ã†â€™ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â· ${e.title || "Untitled"}</h3>
                 <span class="badge ${pub ? "live" : "draft"}">${pub ? "LIVE" : "DRAFT"}</span>
               </div>
               <div class="meta" style="margin-top:8px;">
@@ -375,16 +375,29 @@
       }).join("");
     }
 
-    async function createEvent() {
+    async function saveNewEvent() {
       try {
+        const Title = (document.getElementById("evTitle")?.value || "IT Meeting").trim() || "IT Meeting";
+        const Venue = (document.getElementById("evVenue")?.value || "Main Hall").trim() || "Main Hall";
+        const rawDate = document.getElementById("evDate")?.value;
+        const EventDate = rawDate ? new Date(${rawDate}T00:00:00Z).toISOString() : new Date().toISOString();
+        const Description = (document.getElementById("evDesc")?.value || "Event details").trim() || "Event details";
+        const MaxCapacity = Math.max(1, Number(document.getElementById("evSeats")?.value || 30));
         const body = {
-          title: document.getElementById("evTitle").value,
-          venue: document.getElementById("evVenue").value,
-          eventDate: document.getElementById("evDate").value,
-          totalSeats: Number(document.getElementById("evSeats").value || 30),
-          description: document.getElementById("evDesc").value
+          Title,
+          Venue,
+          EventDate,
+          Description,
+          MaxCapacity,
+          BookedCount: 0,
+          Status: "Published",
+          OrganiserId: 1
         };
-        const res = await fetch("/api/events", { method: "POST", headers: authHeaders(), body: JSON.stringify(body) });
+        const res = await fetch("/api/events", {
+          method: "POST",
+          headers: authHeaders(),
+          body: JSON.stringify(body)
+        });
         const data = await res.json().catch(() => ({}));
         show({ status: res.status, data });
         if (res.ok) { toggleCreateBox(); await loadEvents(); }
